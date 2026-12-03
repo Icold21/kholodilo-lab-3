@@ -130,12 +130,44 @@ void deque_destroy(Deque *deque) {
 // ---
 
 // --- Insertion
-int deque_push_front(Deque *deque, Item *item) {
-    NULL;
+int deque_push_front(Deque *deque, float value) {
+    if (deque == NULL) {
+        return 0;
+    } else {
+        Item *item = (Item*)calloc(1, sizeof(Item));
+        item->data = value;
+        item->previous = NULL;
+        item->next = deque->first;
+
+       if (deque->first != NULL) {
+            deque->first->previous = item;
+       } else {
+            deque->last = item;
+       }
+        deque->first = item;
+
+        return 0;
+    }
 }
 
-int deque_push_back(Deque *deque, Item *item) {
-    NULL;
+int deque_push_back(Deque *deque, float value) {
+    if (deque == NULL) {
+        return 0;
+    } else {
+        Item *item = (Item*)calloc(1, sizeof(Item));
+        item->data = value;
+        item->previous = deque->last;
+        item->next = NULL;
+
+        if (deque->last != NULL) {
+            deque->last->next = item;
+        } else {
+            deque->first = item;
+        }
+        deque->last = item;
+
+        return 0;
+    }
 }
 // ---
 
@@ -151,10 +183,10 @@ int deque_pop_back(Deque *deque) {
 
 // --- Access
 int deque_peek_front(Deque *deque) {
-    NULL;
+    return deque->last;
 }
 
 int deque_peek_back(Deque *deque) {
-    NULL;
+    return deque->first;
 }
 // ---
