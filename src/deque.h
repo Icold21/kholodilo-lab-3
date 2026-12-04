@@ -1,3 +1,6 @@
+#ifndef DEQUE_H
+#define DEQUE_H
+
 typedef struct Item {
     float data;
     struct Item *next;
@@ -12,7 +15,6 @@ typedef struct Deque {
 // --- Utility
 int deque_size(Deque* deque);
 int deque_is_empty(Deque* deque);
-char* float_to_str(float num);
 char* deque_to_str(Deque *deque);
 // ---
 
@@ -21,12 +23,12 @@ Deque* deque_create(void);
 // ---
 
 // --- Destruction
-void deque_destroy(Deque* dq);
+int deque_destroy(Deque* dq);
 // ---
 
 // --- Insertion
-int deque_push_front(Deque* deque, Item *item);
-int deque_push_back(Deque* deque, Item *item);
+int deque_push_front(Deque* deque, float value);
+int deque_push_back(Deque* deque, float value);
 // ---
 
 // --- Deletion
@@ -35,6 +37,8 @@ int deque_pop_back(Deque* deque);
 // ---
 
 // --- Access
-int deque_peek_front(Deque* deque);
-int deque_peek_back(Deque* deque);
+float *deque_peek_front(Deque* deque);
+float *deque_peek_back(Deque* deque);
 // ---
+
+#endif
