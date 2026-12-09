@@ -66,9 +66,9 @@ int main(int argc, char *argv[]) {
     if (argc > 1) {
         files_count = parse_filenames(&filenames, argc, argv);
         if (files_count == -1) {
-            printf("Ошибка при считывании аргументов программы.\n");
+            printf("[LOG] Ошибка при считывании аргументов программы.\n");
         } else {
-            printf("Получен %d файл:\n", files_count);
+            printf("[LOG] Получен %d файл:\n", files_count);
             for (int i = 0; i < files_count; i++) {
                 printf("\t%s\n", filenames[i]);
             }

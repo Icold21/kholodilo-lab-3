@@ -37,8 +37,8 @@ int deque_pop_back(Deque* deque);
 // ---
 
 // --- Access
-float *deque_peek_front(Deque* deque);
-float *deque_peek_back(Deque* deque);
+int deque_peek_front(Deque* deque, float *out_value);
+int deque_peek_back(Deque* deque, float *out_value);
 // ---
 
 #endif

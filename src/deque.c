@@ -38,23 +38,34 @@ int deque_is_empty(Deque *deque) {
 
 char* float_to_str(float num) {
     int len = snprintf(NULL, 0, "%.2f", num);
-    if (len < 0) return NULL;
+    if (len < 0) {
+        printf("[LOG] Ошибка: snprintf вернул отрицательное значение в float_to_str.\n");
+        return NULL;
+    }
 
     char *buffer = (char*)malloc((len + 1) * sizeof(char));
-    if (buffer != NULL) {
-        snprintf(buffer, len + 1, "%.2f", num);
+    if (buffer == NULL) {
+        printf("[LOG] Ошибка: не удалось выделить память (malloc) в float_to_str.\n");
+        return NULL;
     }
+    snprintf(buffer, len + 1, "%.2f", num);
     return buffer;
 }
 
 char* deque_to_str(Deque *deque) {
-    if (deque == NULL) return NULL;
+    if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_to_str.\n");
+        return NULL;
+    }
 
     size_t capacity = 64; 
     size_t length = 0;
 
     char *str_deque = (char*)malloc(capacity * sizeof(char));
-    if (str_deque == NULL) return NULL;
+    if (str_deque == NULL) {
+        printf("[LOG] Ошибка: не удалось выделить память под строку в deque_to_str.\n");
+        return NULL;
+    }
 
     str_deque[length++] = '[';
     str_deque[length] = '\0';
@@ -64,6 +75,7 @@ char* deque_to_str(Deque *deque) {
     while (current != NULL) {
         char *str_item = float_to_str(current->data);
         if (str_item == NULL) {
+            printf("[LOG] Ошибка: не удалось конвертировать число в строку в deque_to_str.\n");
             free(str_deque);
             return NULL;
         }
@@ -78,6 +90,7 @@ char* deque_to_str(Deque *deque) {
             
             char *temp = (char*)realloc(str_deque, capacity * sizeof(char));
             if (temp == NULL) {
+                printf("[LOG] Ошибка: не удалось расширить буфер (realloc) в deque_to_str.\n");
                 free(str_deque);
                 free(str_item);
                 return NULL;
@@ -108,13 +121,18 @@ char* deque_to_str(Deque *deque) {
 
 // --- Initialization
 Deque *deque_create(void) {
-    return (Deque*)calloc(1, sizeof(Deque));
+    Deque *deque = (Deque*)calloc(1, sizeof(Deque));
+    if (deque == NULL) {
+        printf("[LOG] Ошибка: не удалось выделить память (calloc) в deque_create.\n");
+    }
+    return deque;
 }
 // ---
 
 // --- Destruction
 int deque_destroy(Deque *deque) {
     if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_destroy.\n");
         return 1;
     } else {
         Item *current = deque->first;
@@ -136,10 +154,12 @@ int deque_destroy(Deque *deque) {
 // --- Insertion
 int deque_push_front(Deque *deque, float value) {
     if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_push_front.\n");
         return 1;
     } else {
         Item *item = (Item*)calloc(1, sizeof(Item));
         if (item == NULL) {
+            printf("[LOG] Ошибка: не удалось выделить память под новый элемент в deque_push_front.\n");
             return 1;
         } else { 
             item->data = value;
@@ -159,10 +179,12 @@ int deque_push_front(Deque *deque, float value) {
 
 int deque_push_back(Deque *deque, float value) {
     if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_push_back.\n");
         return 1;
     } else {
         Item *item = (Item*)calloc(1, sizeof(Item));
         if (item == NULL) {
+            printf("[LOG] Ошибка: не удалось выделить память под новый элемент в deque_push_back.\n");
             return 1;
         } else {
             item->data = value;
@@ -184,7 +206,11 @@ int deque_push_back(Deque *deque, float value) {
 
 // --- Deletion
 int deque_pop_front(Deque *deque) {
-    if (deque == NULL || deque->first == NULL) {
+    if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_pop_front.\n");
+        return 1;
+    } else if (deque->first == NULL) {
+        printf("[LOG] Ошибка: попытка удалить элемент из пустого дека (deque_pop_front).\n");
         return 1;
     } else {
         Item *temp = deque->first;
@@ -201,7 +227,11 @@ int deque_pop_front(Deque *deque) {
 }
 
 int deque_pop_back(Deque *deque) {
-    if (deque == NULL || deque->last == NULL) {
+    if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_pop_back.\n");
+        return 1;
+    } else if (deque->last == NULL) {
+        printf("[LOG] Ошибка: попытка удалить элемент из пустого дека (deque_pop_back).\n");
         return 1;
     } else {
         Item *temp = deque->last;
@@ -219,19 +249,37 @@ int deque_pop_back(Deque *deque) {
 // ---
 
 // --- Access
-float *deque_peek_front(Deque *deque) {
-    if (deque == NULL || deque->first == NULL) {
-        return NULL;
+int deque_peek_front(Deque *deque, float *out_value) {
+    if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_peek_front.\n");
+        return 1;
+    } else if (deque->first == NULL) {
+        printf("[LOG] Ошибка: дек пуст, невозможно прочитать значение (deque_peek_front).\n");
+        return 1;
+    } else if (out_value == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя для записи результата в deque_peek_front.\n");
+        return 1;
     } else {
-        return &(deque->first->data);
+        *out_value = deque->first->data;
+        deque_pop_front(deque);
+        return 0;
     }
 }
 
-float *deque_peek_back(Deque *deque) {
-    if (deque == NULL || deque->last == NULL) {
-        return NULL;
+int deque_peek_back(Deque *deque, float *out_value) {
+    if (deque == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_peek_back.\n");
+        return 1;
+    } else if (deque->last == NULL) {
+        printf("[LOG] Ошибка: дек пуст, невозможно прочитать значение (deque_peek_back).\n");
+        return 1;
+    } else if (out_value == NULL) {
+        printf("[LOG] Ошибка: передан NULL вместо указателя для записи результата в deque_peek_back.\n");
+        return 1;
     } else {
-        return &(deque->last->data);
+        *out_value = deque->last->data;
+        deque_pop_back(deque);
+        return 0;
     }
 }
 // ---
