@@ -36,4 +36,8 @@ int deque_pop_front(Deque* deque, float *out_value);
 int deque_pop_back(Deque* deque, float *out_value);
 // ---
 
+// --- Sorting
+int bubble_sort(Deque *deque);
+// ---
+
 #endif
