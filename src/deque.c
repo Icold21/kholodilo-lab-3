@@ -204,52 +204,8 @@ int deque_push_back(Deque *deque, float value) {
 }
 // ---
 
-// --- Deletion
-int deque_pop_front(Deque *deque) {
-    if (deque == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_pop_front.\n");
-        return 1;
-    } else if (deque->first == NULL) {
-        printf("[LOG] Ошибка: попытка удалить элемент из пустого дека (deque_pop_front).\n");
-        return 1;
-    } else {
-        Item *temp = deque->first;
-        if (temp == deque->last) {
-            deque->first = NULL;
-            deque->last = NULL;
-        } else {
-            deque->first = temp->next;
-            deque->first->previous = NULL;
-        }
-        free(temp);
-        return 0;
-    }
-}
-
-int deque_pop_back(Deque *deque) {
-    if (deque == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_pop_back.\n");
-        return 1;
-    } else if (deque->last == NULL) {
-        printf("[LOG] Ошибка: попытка удалить элемент из пустого дека (deque_pop_back).\n");
-        return 1;
-    } else {
-        Item *temp = deque->last;
-        if (temp == deque->first) {
-            deque->first = NULL;
-            deque->last = NULL;
-        } else {
-            deque->last = temp->previous;
-            deque->last->next = NULL;
-        }
-        free(temp);
-        return 0;
-    }
-} 
-// ---
-
 // --- Access
-int deque_peek_front(Deque *deque, float *out_value) {
+int deque_pop_front(Deque *deque, float *out_value) {
     if (deque == NULL) {
         printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_peek_front.\n");
         return 1;
@@ -260,13 +216,23 @@ int deque_peek_front(Deque *deque, float *out_value) {
         printf("[LOG] Ошибка: передан NULL вместо указателя для записи результата в deque_peek_front.\n");
         return 1;
     } else {
-        *out_value = deque->first->data;
-        deque_pop_front(deque);
+        Item *temp = deque->first;
+        *out_value = temp->data;
+
+        if (temp == deque->last) {
+            deque->first = NULL;
+            deque->last = NULL;
+        } else {
+            deque->first = temp->next;
+            deque->first->previous = NULL;
+        }
+        free(temp);
+
         return 0;
     }
 }
 
-int deque_peek_back(Deque *deque, float *out_value) {
+int deque_pop_back(Deque *deque, float *out_value) {
     if (deque == NULL) {
         printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_peek_back.\n");
         return 1;
@@ -277,8 +243,18 @@ int deque_peek_back(Deque *deque, float *out_value) {
         printf("[LOG] Ошибка: передан NULL вместо указателя для записи результата в deque_peek_back.\n");
         return 1;
     } else {
-        *out_value = deque->last->data;
-        deque_pop_back(deque);
+        Item *temp = deque->last;
+        *out_value = temp->data;
+        
+        if (temp == deque->first) {
+            deque->first = NULL;
+            deque->last = NULL;
+        } else {
+            deque->last = temp->previous;
+            deque->last->next = NULL;
+        }
+        free(temp);
+        
         return 0;
     }
 }
