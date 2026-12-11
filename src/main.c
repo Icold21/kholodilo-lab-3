@@ -139,16 +139,50 @@ int main(int argc, char *argv[]) {
 
         orig_str = read_line(file);
         sorted_str = read_line(file);
+        fclose(file);
+
         if (orig_str && sorted_str) {
             printf("Предыдущий введенный ряд: %s\n", orig_str);
             printf("Отсортированный ряд: %s\n", sorted_str);
+        } else if (orig_str && !sorted_str) {
+            deque = deque_create();
+            ptr = orig_str;
+            while (*ptr == ' ' || *ptr == '\t') {
+                ptr++;
+            }
+            while (*ptr != '\0') {
+                val = strtof(ptr, &end);
+                if (end == ptr) {
+                    break;
+                }
+                deque_push_back(deque, val);
+                ptr = end;
+                while (*ptr == ' ' || *ptr == '\t') {
+                    ptr++;
+                }
+            }
+            bubble_sort(deque);
+            sorted_str = deque_to_str(deque);
+
+            printf("Предыдущий введенный ряд: %s\n", orig_str);
+            printf("Отсортированный ряд: %s\n", sorted_str);
+
+            file = fopen("history.txt", "w");
+            if (file) {
+                fprintf(file, "%s\n%s\n", orig_str, sorted_str);
+                fclose(file);
+                printf("[LOG] Сохранено в history.txt\n");
+            } else {
+                printf("[LOG] Ошибка записи в файл.\n");
+            }
+
+            deque_destroy(deque);
         } else {
             printf("[LOG] Файл пуст или имеет неверный формат.\n");
         }
 
         free(orig_str);
         free(sorted_str);
-        fclose(file);
         free(filenames);
         return 0;
     }

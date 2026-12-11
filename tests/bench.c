@@ -25,7 +25,7 @@ static int generate_file(const char *filename, int count) {
         if (i > 0) {
             fprintf(file, " ");
         }
-        fprintf(file, "%.2f", value);
+        fprintf(file, "%g", value);
     }
     fprintf(file, "\n");
     fclose(file);

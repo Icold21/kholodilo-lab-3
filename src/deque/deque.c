@@ -37,7 +37,7 @@ int deque_is_empty(Deque *deque) {
 }
 
 char* float_to_str(float num) {
-    int len = snprintf(NULL, 0, "%.2f", num);
+    int len = snprintf(NULL, 0, "%g", num);
     if (len < 0) {
         printf("[LOG] Ошибка: snprintf вернул отрицательное значение в float_to_str.\n");
         return NULL;
@@ -48,7 +48,7 @@ char* float_to_str(float num) {
         printf("[LOG] Ошибка: не удалось выделить память (malloc) в float_to_str.\n");
         return NULL;
     }
-    snprintf(buffer, len + 1, "%.2f", num);
+    snprintf(buffer, len + 1, "%g", num);
     return buffer;
 }
 
@@ -67,7 +67,6 @@ char* deque_to_str(Deque *deque) {
         return NULL;
     }
 
-    str_deque[length++] = '[';
     str_deque[length] = '\0';
 
     Item *current = deque->first;
@@ -81,7 +80,7 @@ char* deque_to_str(Deque *deque) {
         }
 
         size_t item_len = strlen(str_item);
-        size_t required_size = length + item_len + 4;
+        size_t required_size = length + item_len + 2;
 
         if (required_size > capacity) {
             while (capacity < required_size) {
@@ -100,21 +99,16 @@ char* deque_to_str(Deque *deque) {
 
         memcpy(str_deque + length, str_item, item_len);
         length += item_len;
-        str_deque[length] = '\0';
 
         free(str_item);
 
         if (current->next != NULL) {
-            str_deque[length++] = ',';
             str_deque[length++] = ' ';
-            str_deque[length] = '\0';
         }
+        str_deque[length] = '\0';
 
         current = current->next;
     }
-
-    str_deque[length++] = ']';
-    str_deque[length] = '\0';
 
     return str_deque;
 }
