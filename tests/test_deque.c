@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <math.h>
 #include "windows.h"
-#include "../src/deque.h"
+#include "../src/deque/deque.h"
 
 #define ASSERT_FLOAT_EQUAL(a, b) assert(fabsf((a) - (b)) < 1e-5f)
 
@@ -50,7 +50,6 @@ int main() {
     deque_push_back(dq, 4.0f);
     deque_push_back(dq, 1.5f);
     deque_push_back(dq, 2.0f);
-
     bubble_sort(dq);
     
     assert(deque_size(dq) == 5);
@@ -62,7 +61,24 @@ int main() {
     deque_pop_front(dq, &val); ASSERT_FLOAT_EQUAL(val, 4.0f);
     printf("OK\n");
 
-    printf("--- Тест 5: Уничтожение ---\n");
+    printf("--- Тест 5: Пирамидальная сортировка ---\n");
+    deque_push_back(dq, 3.0f);
+    deque_push_back(dq, 1.0f);
+    deque_push_back(dq, 4.0f);
+    deque_push_back(dq, 1.5f);
+    deque_push_back(dq, 2.0f);
+    heap_sort(dq);
+    
+    assert(deque_size(dq) == 5);
+    
+    deque_pop_front(dq, &val); ASSERT_FLOAT_EQUAL(val, 1.0f);
+    deque_pop_front(dq, &val); ASSERT_FLOAT_EQUAL(val, 1.5f);
+    deque_pop_front(dq, &val); ASSERT_FLOAT_EQUAL(val, 2.0f);
+    deque_pop_front(dq, &val); ASSERT_FLOAT_EQUAL(val, 3.0f);
+    deque_pop_front(dq, &val); ASSERT_FLOAT_EQUAL(val, 4.0f);
+    printf("OK\n");
+
+    printf("--- Тест 6: Уничтожение ---\n");
     assert(deque_destroy(dq) == 0);
     printf("OK\n\n");
 
@@ -70,4 +86,4 @@ int main() {
     return 0;
 }
 
-// compilation: gcc tests/test_deque.c src/deque.c src/bubble_sort.c -I src -o tests/test_app.exe
+// compilation: gcc tests/test_deque.c src/deque/deque.c src/deque/bubble_sort.c src/deque/heap_sort.c -I src/deque -o tests/test_app.exe

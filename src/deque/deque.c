@@ -119,6 +119,60 @@ char* deque_to_str(Deque *deque) {
     return str_deque;
 }
 
+Item *deque_detach_node(Deque *deque, int from_back) {
+    Item *node;
+
+    if (deque == NULL || deque->first == NULL) {
+        return NULL;
+    }
+
+    if (from_back) {
+        node = deque->last;
+        deque->last = node->previous;
+    } else {
+        node = deque->first;
+        deque->first = node->next;
+    }
+
+    if (deque->first != NULL && deque->last != NULL) {
+        if (from_back) {
+            deque->last->next = NULL;
+        } else {
+            deque->first->previous = NULL;
+        }
+    } else {
+        deque->first = NULL;
+        deque->last = NULL;
+    }
+
+    node->next = NULL;
+    node->previous = NULL;
+    return node;
+}
+
+void deque_attach_node(Deque *deque, Item *node, int to_back) {
+    if (deque == NULL || node == NULL) {
+        return;
+    }
+
+    node->next = NULL;
+    node->previous = NULL;
+
+    if (deque->first == NULL) {
+        deque->first = node;
+        deque->last = node;
+    } else if (to_back) {
+        node->previous = deque->last;
+        deque->last->next = node;
+        deque->last = node;
+    } else {
+        node->next = deque->first;
+        deque->first->previous = node;
+        deque->first = node;
+    }
+}
+// ---
+
 // --- Initialization
 Deque *deque_create(void) {
     Deque *deque = (Deque*)calloc(1, sizeof(Deque));
