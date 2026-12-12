@@ -17,20 +17,17 @@ all: $(TARGET)
 
 $(TARGET): $(MAIN_OBJS)
 	$(CC) $^ -o $@
-	@echo "—борка программы завершена."
 
 benchmark: benchmark.exe
 
 benchmark.exe: $(BENCH_OBJS)
 	$(CC) $^ -o $@
-	@echo "—борка бенчмарка завершена."
 
 test: test_deque.exe
 	./test_deque.exe
 
 test_deque.exe: $(TEST_OBJS)
 	$(CC) $^ -o $@
-	@echo "—борка и запуск тестов завершены."
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -39,4 +36,3 @@ $(MAIN_OBJS) $(BENCH_OBJS) $(TEST_OBJS): src/deque/deque.h
 
 clean:
 	rm -f $(MAIN_OBJS) tests/bench.o tests/test_deque.o $(TARGET) test_deque.exe benchmark.exe
-	@echo "ќчистка завершена."
