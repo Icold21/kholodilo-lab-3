@@ -12,14 +12,6 @@ typedef struct Deque {
     Item *last;
 } Deque;
 
-// --- Utility
-int deque_size(Deque* deque);
-int deque_is_empty(Deque* deque);
-char* deque_to_str(Deque *deque);
-Item *deque_detach_node(Deque *deque, int from_back);
-void deque_attach_node(Deque *deque, Item *node, int to_back);
-// ---
-
 // --- Initialization
 Deque* deque_create(void);
 // ---
