@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 typedef struct Item {
     float data;
@@ -9,16 +8,13 @@ typedef struct Item {
 } Item;
 
 typedef struct Deque {
-    Item *first;
-    Item *last;
+    Item *front;
+    Item *back;
 } Deque;
 
 // --- Initialization
 Deque *deque_create(void) {
     Deque *deque = (Deque*)calloc(1, sizeof(Deque));
-    if (deque == NULL) {
-        printf("[LOG] Ошибка: не удалось выделить память (calloc) в deque_create.\n");
-    }
     return deque;
 }
 // ---
@@ -26,18 +22,17 @@ Deque *deque_create(void) {
 // --- Destruction
 int deque_destroy(Deque *deque) {
     if (deque == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_destroy.\n");
         return 1;
     } else {
-        Item *current = deque->first;
+        Item *current = deque->front;
         while (current != NULL) {
             Item *next_item = current->next;
             free(current);
             current = next_item;
         }
 
-        deque->first = NULL;
-        deque->last = NULL;
+        deque->front = NULL;
+        deque->back = NULL;
         
         free(deque); 
     }
@@ -48,24 +43,22 @@ int deque_destroy(Deque *deque) {
 // --- Insertion
 int deque_push_front(Deque *deque, float value) {
     if (deque == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_push_front.\n");
         return 1;
     } else {
         Item *item = (Item*)calloc(1, sizeof(Item));
         if (item == NULL) {
-            printf("[LOG] Ошибка: не удалось выделить память под новый элемент в deque_push_front.\n");
             return 1;
         } else { 
             item->data = value;
             item->previous = NULL;
-            item->next = deque->first;
+            item->next = deque->front;
 
-            if (deque->first != NULL) {
-                deque->first->previous = item;
+            if (deque->front != NULL) {
+                deque->front->previous = item;
             } else {
-                deque->last = item;
+                deque->back = item;
             }
-            deque->first = item;
+            deque->front = item;
         }
         return 0;
     }
@@ -73,24 +66,22 @@ int deque_push_front(Deque *deque, float value) {
 
 int deque_push_back(Deque *deque, float value) {
     if (deque == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_push_back.\n");
         return 1;
     } else {
         Item *item = (Item*)calloc(1, sizeof(Item));
         if (item == NULL) {
-            printf("[LOG] Ошибка: не удалось выделить память под новый элемент в deque_push_back.\n");
             return 1;
         } else {
             item->data = value;
-            item->previous = deque->last;
+            item->previous = deque->back;
             item->next = NULL;
 
-            if (deque->last != NULL) {
-                deque->last->next = item;
+            if (deque->back != NULL) {
+                deque->back->next = item;
             } else {
-                deque->first = item;
+                deque->front = item;
             }
-            deque->last = item;
+            deque->back = item;
         }
 
         return 0;
@@ -101,24 +92,21 @@ int deque_push_back(Deque *deque, float value) {
 // --- Access
 int deque_pop_front(Deque *deque, float *out_value) {
     if (deque == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_peek_front.\n");
         return 1;
-    } else if (deque->first == NULL) {
-        printf("[LOG] Ошибка: дек пуст, невозможно прочитать значение (deque_peek_front).\n");
-        return 1;
+    } else if (deque->front == NULL) {
+        return 2;
     } else if (out_value == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя для записи результата в deque_peek_front.\n");
-        return 1;
+        return 3;
     } else {
-        Item *temp = deque->first;
+        Item *temp = deque->front;
         *out_value = temp->data;
 
-        if (temp == deque->last) {
-            deque->first = NULL;
-            deque->last = NULL;
+        if (temp == deque->back) {
+            deque->front = NULL;
+            deque->back = NULL;
         } else {
-            deque->first = temp->next;
-            deque->first->previous = NULL;
+            deque->front = temp->next;
+            deque->front->previous = NULL;
         }
         free(temp);
 
@@ -128,24 +116,21 @@ int deque_pop_front(Deque *deque, float *out_value) {
 
 int deque_pop_back(Deque *deque, float *out_value) {
     if (deque == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя на дек в deque_peek_back.\n");
         return 1;
-    } else if (deque->last == NULL) {
-        printf("[LOG] Ошибка: дек пуст, невозможно прочитать значение (deque_peek_back).\n");
-        return 1;
+    } else if (deque->back == NULL) {
+        return 2;
     } else if (out_value == NULL) {
-        printf("[LOG] Ошибка: передан NULL вместо указателя для записи результата в deque_peek_back.\n");
-        return 1;
+        return 3;
     } else {
-        Item *temp = deque->last;
+        Item *temp = deque->back;
         *out_value = temp->data;
         
-        if (temp == deque->first) {
-            deque->first = NULL;
-            deque->last = NULL;
+        if (temp == deque->front) {
+            deque->front = NULL;
+            deque->back = NULL;
         } else {
-            deque->last = temp->previous;
-            deque->last->next = NULL;
+            deque->back = temp->previous;
+            deque->back->next = NULL;
         }
         free(temp);
         

@@ -8,8 +8,8 @@ typedef struct Item {
 } Item;
 
 typedef struct Deque {
-    Item *first;
-    Item *last;
+    Item *front;
+    Item *back;
 } Deque;
 
 // --- Initialization
