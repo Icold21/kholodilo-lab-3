@@ -140,10 +140,7 @@ int main(int argc, char *argv[]) {
         }
         fclose(file);
 
-        printf("\n");
-        if (!ask_repeat()) {
-            return 0;
-        }
+        return 0;
     }
 
     do {
