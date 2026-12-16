@@ -184,6 +184,14 @@ int main(int argc, char *argv[]) {
 
     fclose(out);
     free(sizes);
+
+#ifdef _WIN32
+    system("python tests/graph.py results.csv tests/bubble_vs_heap.png");
+#else
+    system("python3 tests/graph.py results.csv tests/bubble_vs_heap.png");
+#endif
+
+
     return 0;
 }
 

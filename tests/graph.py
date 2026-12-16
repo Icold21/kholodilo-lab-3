@@ -1,7 +1,8 @@
+import sys
 import csv
 import matplotlib.pyplot as plt
 
-def generate_graph(data_path: str, filename:str="results_chart.png"):
+def generate_graph(data_path: str, filename: str = "results_chart.png"):
     try:
         sizes, bubble, heap = list(), list(), list()
 
@@ -24,11 +25,19 @@ def generate_graph(data_path: str, filename:str="results_chart.png"):
         plt.legend()
         plt.tight_layout()
         plt.savefig(filename, dpi=150)
+        plt.close()
         print(f"Graph compiled to {filename}.")
     except Exception as exp:
         print(f"Graph compilation failed with error:\n  {exp}")
-    
+
 if __name__ == "__main__":
-    data_path = input("Введите путь к csv: ")
-    filename = input("Введите имя графика: ") + ".png"
+    if len(sys.argv) >= 2:
+        data_path = sys.argv[1]
+        filename = sys.argv[2] if len(sys.argv) >= 3 else "tests/bubble_vs_heap.png"
+    else:
+        data_path = input("Введите путь к csv: ")
+        filename = input("Введите имя графика: ")
+        if not filename.endswith(".png"):
+            filename += ".png"
+
     generate_graph(data_path, filename)
