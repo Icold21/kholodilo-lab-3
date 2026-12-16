@@ -1,6 +1,6 @@
-#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include "windows.h"
 #include "deque/deque.h"
 
@@ -63,10 +63,11 @@ int print_file_line(FILE *file) {
 }
 
 int ask_repeat(void) {
-    printf("Повторить работу? (y/n): ");
     int repeat = 0;
     int seen = 0;
     int ch;
+
+    printf("Повторить работу? (y/n): ");
 
     while ((ch = getchar()) != '\n') {
         if (!seen) {
@@ -84,12 +85,28 @@ int ask_repeat(void) {
 }
 
 int main(int argc, char *argv[]) {
+    char *filename = NULL;
+    char *err_flag = NULL;
+
+    int status = 0;
+
+    int repeat = 0;
+    double num_val = 0.0;
+    double frac = 0.1;
+    int sign = 1;
+    int in_fraction = 0;
+    int has_digits = 0;
+    int in_number = 0;
+    int has_error = 0;
+    int count = 0;
+    int ch;
+
+    int method = 0;
+
     setup_console_1251();
 
     if (argc > 1) {
-        char *filename = NULL;
-        char *err_flag = NULL;
-        int status = parse_file_argument(argc, argv, &filename, &err_flag);
+        status = parse_file_argument(argc, argv, &filename, &err_flag);
 
         if (status == -1) {
             printf("[LOG] Ошибка при считывании аргументов программы.\n");
@@ -129,7 +146,6 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    int repeat = 0;
     do {
         printf("Введите последовательность чисел через пробел:\n");
 
@@ -139,15 +155,14 @@ int main(int argc, char *argv[]) {
             break;
         }
 
-        double num_val = 0.0;
-        double frac = 0.1;
-        int sign = 1;
-        int in_fraction = 0;
-        int has_digits = 0;
-        int in_number = 0;
-        int has_error = 0;
-        int count = 0;
-        int ch;
+        num_val = 0.0;
+        frac = 0.1;
+        sign = 1;
+        in_fraction = 0;
+        has_digits = 0;
+        in_number = 0;
+        has_error = 0;
+        count = 0;
 
         while ((ch = getchar()) != '\n') {
             if (ch == ' ' || ch == '\t') {
@@ -165,7 +180,7 @@ int main(int argc, char *argv[]) {
                     has_digits = 0;
                     in_number = 0;
                 }
-            } else if (ch >= '0' && ch <= '9') {
+            } else if (isdigit(ch)) {
                 in_number = 1;
                 has_digits = 1;
                 if (!in_fraction) {
@@ -215,7 +230,7 @@ int main(int argc, char *argv[]) {
             }
 
             printf("Метод сортировки (1 - Пузырёк, 2 - Пирамидальная): ");
-            int method = 0;
+            method = 0;
             while ((ch = getchar()) != '\n') {
                 if (method == 0 && (ch == '1' || ch == '2')) {
                     method = ch;

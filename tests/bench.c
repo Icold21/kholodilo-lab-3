@@ -12,41 +12,55 @@
 #define MKDIR(dir) mkdir(dir, 0755)
 #endif
 
+#define MAX_INT_DIGITS 11
+#define FILENAME_MAX_LEN (sizeof("data/test_.txt") + MAX_INT_DIGITS)
+
 int parse_int_arg(int argc, char *argv[], const char *long_opt, const char *short_opt, int *out_val) {
-    for (int i = 1; i < argc; i++) {
+    int i = 0;
+    long val = 0;
+    char *endptr = NULL;
+
+    for (i = 1; i < argc; i++) {
         if ((long_opt && strcmp(argv[i], long_opt) == 0) ||
             (short_opt && strcmp(argv[i], short_opt) == 0)) {
+            
             if (i + 1 >= argc) {
                 printf("Ошибка: для флага '%s' не указано значение.\n", argv[i]);
                 return -1;
             }
+
             if (argv[i + 1][0] == '-') {
                 printf("Ошибка синтаксиса: после флага '%s' ожидается число, а передан флаг '%s'.\n",
                        argv[i], argv[i + 1]);
                 return -1;
             }
-            char *endptr;
-            long val = strtol(argv[i + 1], &endptr, 10);
+
+            val = strtol(argv[i + 1], &endptr, 10);
+
             if (endptr == argv[i + 1] || *endptr != '\0' || val <= 0) {
                 printf("Ошибка: некорректное числовое значение '%s' для флага '%s'.\n",
                        argv[i + 1], argv[i]);
                 return -1;
             }
+
             *out_val = (int)val;
             return 1;
         }
     }
+
     return 0;
 }
 
 int generate_file(const char *filename, int count) {
     FILE *file = fopen(filename, "w");
+    float value;
+
     if (!file) {
         return -1;
     }
 
     for (int i = 0; i < count; i++) {
-        float value = ((float)rand() / (float)RAND_MAX) * 2000.0f - 1000.0f;
+        value = ((float)rand() / (float)RAND_MAX) * 2000.0f - 1000.0f;
         if (i > 0) {
             fprintf(file, " ");
         }
@@ -59,11 +73,12 @@ int generate_file(const char *filename, int count) {
 
 int load_deques(const char *filename, Deque *d1, Deque *d2) {
     FILE *file = fopen(filename, "r");
+    float value;
+
     if (!file) {
         return -1;
     }
 
-    float value;
     while (fscanf(file, "%f", &value) == 1) {
         deque_push_back(d1, value);
         deque_push_back(d2, value);
@@ -77,6 +92,21 @@ int main(int argc, char *argv[]) {
     int points_count = 7;
     int start_size = 500;
     int end_size = 10000;
+    int *sizes = NULL;
+
+    unsigned int time_seed = (unsigned int)time(NULL);
+    time_seed = time_seed + time_seed % 67;
+
+    double bubble_ms = 0;
+    double heap_ms = 0;
+
+    char filename[FILENAME_MAX_LEN];
+    Deque *d1 = NULL;
+    Deque *d2 = NULL;
+    FILE *out = NULL;
+
+    clock_t start;
+    clock_t end;
 
     if (parse_int_arg(argc, argv, "--points", "-p", &points_count) < 0) return 1;
     if (parse_int_arg(argc, argv, "--start", "-s", &start_size) < 0) return 1;
@@ -87,7 +117,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    int *sizes = malloc((size_t)points_count * sizeof(int));
+    sizes = calloc((size_t)points_count, sizeof(int));
     if (!sizes) {
         printf("Ошибка выделения памяти под размеры.\n");
         return 1;
@@ -102,9 +132,9 @@ int main(int argc, char *argv[]) {
     }
 
     MKDIR("data");
-    srand((unsigned int)time(NULL));
+    srand(time_seed);
 
-    FILE *out = fopen("results.csv", "w");
+    out = fopen("results.csv", "w");
     if (!out) {
         printf("Ошибка создания results.csv\n");
         free(sizes);
@@ -115,7 +145,6 @@ int main(int argc, char *argv[]) {
     printf("N;Bubble_ms;Heap_ms\n");
 
     for (int i = 0; i < points_count; i++) {
-        char filename[128];
         snprintf(filename, sizeof(filename), "data/test_%d.txt", sizes[i]);
 
         if (generate_file(filename, sizes[i]) < 0) {
@@ -125,8 +154,8 @@ int main(int argc, char *argv[]) {
             return 1;
         }
 
-        Deque *d1 = deque_create();
-        Deque *d2 = deque_create();
+        d1 = deque_create();
+        d2 = deque_create();
         if (!d1 || !d2 || load_deques(filename, d1, d2) < 0) {
             if (d1) deque_destroy(d1);
             if (d2) deque_destroy(d2);
@@ -136,15 +165,15 @@ int main(int argc, char *argv[]) {
             return 1;
         }
 
-        clock_t start = clock();
+        start = clock();
         bubble_sort(d1);
-        clock_t end = clock();
-        double bubble_ms = ((double)(end - start) / CLOCKS_PER_SEC) * 1000.0;
+        end = clock();
+        bubble_ms = ((double)(end - start) / CLOCKS_PER_SEC) * 1000.0;
 
         start = clock();
         heap_sort(d2);
         end = clock();
-        double heap_ms = ((double)(end - start) / CLOCKS_PER_SEC) * 1000.0;
+        heap_ms = ((double)(end - start) / CLOCKS_PER_SEC) * 1000.0;
 
         fprintf(out, "%d;%.2f;%.2f\n", sizes[i], bubble_ms, heap_ms);
         printf("%d;%.2f;%.2f\n", sizes[i], bubble_ms, heap_ms);
@@ -157,3 +186,5 @@ int main(int argc, char *argv[]) {
     free(sizes);
     return 0;
 }
+
+// .\bench.exe --points 7 --start 500 --end 10000
