@@ -1,166 +1,178 @@
-#include <stddef.h>
+#include <stdlib.h>
 #include "deque.h"
 
-void sift_down(Deque *heap, int heap_size, int start_index, Deque *before_deque, Deque *between_deque) {
-    int current_index;
-    int left_child_index;
-    int right_child_index;
-    int has_right_child;
-    int smallest_branch;
-    float min_value;
-    float current_val;
-    float left_child_val;
-    float right_child_val;
-    float val;
-
-    if (start_index >= heap_size) {
-        return;
+int restore(Deque *source, Deque *destination) {
+    float value = 0.0f;
+    while (deque_pop_back(source, &value) == 0) {
+        if (deque_push_front(destination, value) != 0) {
+            return 0;
+        }
     }
+    return 1;
+}
 
-    current_index = start_index;
-    for (int i = 0; i < current_index; i++) {
-        deque_pop_front(heap, &val);
-        deque_push_back(before_deque, val);
-    }
-    deque_pop_front(heap, &current_val);
+int move_gap(Deque *deque, Deque *source, Deque *between, Deque *temp) {
+    float value = 0.0f;
+    float element = 0.0f;
 
-    while (1) {
-        left_child_index = 2 * current_index + 1;
-        right_child_index = 2 * current_index + 2;
-        if (left_child_index >= heap_size) {
+    while (deque_pop_front(source, &value) == 0) {
+        deque_push_back(temp, value);
+
+        if (deque_pop_front(deque, &element) != 0) {
             break;
         }
 
-        for (int i = 0; i < current_index; i++) {
-            deque_pop_front(heap, &val);
-            deque_push_back(between_deque, val);
+        deque_push_back(between, element);
+    }
+
+    restore(temp, source);
+    return 1;
+}
+
+int heapify(Deque *deque, Deque *before, Deque *path, float current, Deque *between, Deque *temp) {
+    float left = 0.0f;
+    float right = 0.0f;
+    float value = 0.0f;
+
+    int has_left = 0;
+    int has_right = 0;
+    int largest = 0;
+
+    move_gap(deque, before, between, temp);
+    move_gap(deque, path, between, temp);
+
+    has_left = (deque_pop_front(deque, &left) == 0);
+    if (has_left) {
+        has_right = (deque_pop_front(deque, &right) == 0);
+    }
+
+    if (has_left && compare(left, current) > 0) {
+        largest = 1;
+    }
+
+    if (has_right && compare(right, current) > 0 && compare(right, left) > 0) {
+        largest = 2;
+    }
+
+    if (largest == 0) {
+        if (has_right) {
+            deque_push_front(deque, right);
+        }
+        if (has_left) {
+            deque_push_front(deque, left);
         }
 
-        deque_pop_front(heap, &left_child_val);
-        has_right_child = (right_child_index < heap_size);
-        right_child_val = 0.0f;
-        if (has_right_child) {
-            deque_pop_front(heap, &right_child_val);
-        }
+        restore(between, deque);
+        deque_push_front(deque, current);
+        restore(path, deque);
+        return 1;
+    }
 
-        smallest_branch = 0;
-        min_value = current_val;
-        if (left_child_val < min_value) {
-            min_value = left_child_val;
-            smallest_branch = 1;
-        }
-        if (has_right_child && right_child_val < min_value) {
-            smallest_branch = 2;
-        }
+    if (largest == 1) {
+        deque_push_back(path, left);
+    } else {
+        deque_push_back(path, right);
+    }
 
-        if (smallest_branch == 0) {
-            if (has_right_child) {
-                deque_push_front(heap, right_child_val);
-            }
-            deque_push_front(heap, left_child_val);
-            while (between_deque->front != NULL) {
-                deque_pop_back(between_deque, &val);
-                deque_push_front(heap, val);
-            }
+    while (deque_pop_front(between, &value) == 0) {
+        deque_push_back(path, value);
+    }
+
+    if (largest == 1) {
+        if (has_right) {
+            deque_push_front(deque, right);
+        }
+    } else {
+        deque_push_back(path, left);
+    }
+
+    return heapify(deque, before, path, current, between, temp);
+}
+
+int sift_down(Deque *deque, Deque *before, Deque *path, Deque *between, Deque *temp) {
+    float current = 0.0f;
+
+    if (deque_pop_front(deque, &current) != 0) {
+        return 1;
+    }
+
+    return heapify(deque, before, path, current, between, temp);
+}
+
+int build_heap(Deque *deque, Deque *before, Deque *leaves, Deque *path, Deque *between, Deque *temp) {
+    float value = 0.0f;
+
+    while (deque_pop_back(deque, &value) == 0) {
+        deque_push_front(leaves, value);
+
+        if (deque_pop_front(deque, &value) != 0) {
             break;
         }
 
-        deque_push_back(before_deque, smallest_branch == 1 ? left_child_val : right_child_val);
-        while (between_deque->front != NULL) {
-            deque_pop_front(between_deque, &val);
-            deque_push_back(before_deque, val);
-        }
-
-        if (smallest_branch == 1) {
-            if (has_right_child) {
-                deque_push_front(heap, right_child_val);
-            }
-            current_index = left_child_index;
-        } else {
-            deque_push_back(before_deque, left_child_val);
-            current_index = right_child_index;
-        }
+        deque_push_back(before, value);
     }
 
-    deque_push_front(heap, current_val);
-    while (before_deque->front != NULL) {
-        deque_pop_back(before_deque, &val);
-        deque_push_front(heap, val);
+    restore(leaves, deque);
+
+    while (deque_pop_back(before, &value) == 0) {
+        deque_push_front(deque, value);
+        sift_down(deque, before, path, between, temp);
     }
+
+    return 1;
 }
 
 int heap_sort(Deque *deque) {
-    int total_count = 0;
-    int remaining_heap_size;
-    float val;
-    Deque *before_deque;
-    Deque *between_deque;
-    Deque *sorted_deque;
+    Deque *sorted = NULL;
+    Deque *before = NULL;
+    Deque *leaves = NULL;
+    Deque *path = NULL;
+    Deque *between = NULL;
+    Deque *temp = NULL;
+
+    float maximum = 0.0f;
+    float last = 0.0f;
 
     if (deque == NULL || deque->front == NULL) {
         return 1;
     }
 
-    sorted_deque = deque_create();
-    if (sorted_deque == NULL) {
+    sorted = deque_create();
+    before = deque_create();
+    leaves = deque_create();
+    path = deque_create();
+    between = deque_create();
+    temp = deque_create();
+
+    if (!sorted || !before || !leaves || !path || !between || !temp) {
+        if (sorted) deque_destroy(sorted);
+        if (before) deque_destroy(before);
+        if (leaves) deque_destroy(leaves);
+        if (path) deque_destroy(path);
+        if (between) deque_destroy(between);
+        if (temp) deque_destroy(temp);
         return 1;
     }
 
-    while (deque->front != NULL) {
-        deque_pop_front(deque, &val);
-        deque_push_back(sorted_deque, val);
-        total_count++;
-    }
+    build_heap(deque, before, leaves, path, between, temp);
 
-    while (sorted_deque->front != NULL) {
-        deque_pop_front(sorted_deque, &val);
-        deque_push_back(deque, val);
-    }
+    while (deque_pop_front(deque, &maximum) == 0) {
+        deque_push_front(sorted, maximum);
 
-    if (total_count <= 1) {
-        deque_destroy(sorted_deque);
-        return 0;
-    }
-
-    before_deque = deque_create();
-    if (before_deque == NULL) {
-        deque_destroy(sorted_deque);
-        return 1;
-    }
-
-    between_deque = deque_create();
-    if (between_deque == NULL) {
-        deque_destroy(sorted_deque);
-        deque_destroy(before_deque);
-        return 1;
-    }
-
-    for (int i = total_count / 2 - 1; i >= 0; i--) {
-        sift_down(deque, total_count, i, before_deque, between_deque);
-    }
-
-    remaining_heap_size = total_count;
-    while (deque->front != NULL) {
-        deque_pop_front(deque, &val);
-        deque_push_back(sorted_deque, val);
-        remaining_heap_size--;
-
-        if (deque->front != NULL) {
-            float last_val;
-            deque_pop_back(deque, &last_val);
-            deque_push_front(deque, last_val);
-            sift_down(deque, remaining_heap_size, 0, before_deque, between_deque);
+        if (deque_pop_back(deque, &last) == 0) {
+            deque_push_front(deque, last);
+            sift_down(deque, before, path, between, temp);
         }
     }
 
-    while (sorted_deque->front != NULL) {
-        deque_pop_front(sorted_deque, &val);
-        deque_push_back(deque, val);
-    }
+    restore(sorted, deque);
 
-    deque_destroy(before_deque);
-    deque_destroy(between_deque);
-    deque_destroy(sorted_deque);
+    deque_destroy(sorted);
+    deque_destroy(before);
+    deque_destroy(leaves);
+    deque_destroy(path);
+    deque_destroy(between);
+    deque_destroy(temp);
 
     return 0;
 }

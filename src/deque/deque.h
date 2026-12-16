@@ -30,6 +30,10 @@ int deque_pop_front(Deque* deque, float *out_value);
 int deque_pop_back(Deque* deque, float *out_value);
 // ---
 
+// --- Comparator
+int compare(float a, float b);
+// ---
+
 // --- Sorting
 int bubble_sort(Deque *deque);
 int heap_sort(Deque *deque);

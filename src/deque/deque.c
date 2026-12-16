@@ -138,3 +138,11 @@ int deque_pop_back(Deque *deque, float *out_value) {
     }
 }
 // ---
+
+// --- Comparator
+int compare(float a, float b) {
+    if (a < b) return -1;
+    if (a > b) return 1;
+    return 0;
+}
+// ---
