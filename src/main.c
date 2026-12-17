@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include "windows.h"
 #include "deque/deque.h"
+#include "deque/utilities.h"
 
 void setup_console_1251(void) {
     SetConsoleOutputCP(1251);

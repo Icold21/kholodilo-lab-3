@@ -3,6 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include "../src/deque/deque.h"
+#include "../src/deque/utilities.h"
 
 #ifdef _WIN32
 #include <direct.h>

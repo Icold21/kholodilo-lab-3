@@ -21,7 +21,7 @@ benchmark.exe: tests/bench.o $(CORE_OBJS)
 %.o: %.c
 	gcc -Isrc/deque -c $< -o $@
 
-src/main.o tests/test_deque.o tests/bench.o: src/deque/deque.h
+src/main.o tests/test_deque.o tests/bench.o: src/deque/deque.h src/deque/utilities.h
 
 clean:
 	-del /Q src\main.o src\deque\*.o tests\*.o src\*.exe *.exe 2>nul

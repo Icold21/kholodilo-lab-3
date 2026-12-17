@@ -3,6 +3,7 @@
 #include <math.h>
 #include "windows.h"
 #include "../src/deque/deque.h"
+#include "../src/deque/utilities.h"
 
 #define ASSERT_FLOAT_EQUAL(a, b) assert(fabsf((a) - (b)) < 1e-5f)
 

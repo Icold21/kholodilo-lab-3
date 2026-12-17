@@ -1,16 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef struct Item {
-    float data;
-    struct Item *next;
-    struct Item *previous;
-} Item;
-
-typedef struct Deque {
-    Item *front;
-    Item *back;
-} Deque;
+#include "deque.h"
 
 // --- Initialization
 Deque *deque_create(void) {
