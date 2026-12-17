@@ -20,7 +20,7 @@ int main(void) {
     Deque *dq = deque_create();
     assert(dq != NULL);
     assert(dq->front == NULL);
-    assert(deque_pop_front(dq, &val) == 2);
+    assert(deque_pop_front(dq, &val) != 0);
     printf("OK\n");
 
     printf("--- Тест 2: Добавление ---\n");

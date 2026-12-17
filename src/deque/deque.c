@@ -82,12 +82,8 @@ int deque_push_back(Deque *deque, float value) {
 
 // --- Access
 int deque_pop_front(Deque *deque, float *out_value) {
-    if (deque == NULL) {
+    if (deque == NULL || deque->front == NULL || out_value == NULL) {
         return 1;
-    } else if (deque->front == NULL) {
-        return 2;
-    } else if (out_value == NULL) {
-        return 3;
     } else {
         Item *temp = deque->front;
         *out_value = temp->data;
@@ -106,12 +102,8 @@ int deque_pop_front(Deque *deque, float *out_value) {
 }
 
 int deque_pop_back(Deque *deque, float *out_value) {
-    if (deque == NULL) {
+    if (deque == NULL || deque->back == NULL || out_value == NULL) {
         return 1;
-    } else if (deque->back == NULL) {
-        return 2;
-    } else if (out_value == NULL) {
-        return 3;
     } else {
         Item *temp = deque->back;
         *out_value = temp->data;
