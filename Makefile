@@ -1,7 +1,5 @@
 .PHONY: all clean test benchmark
 
-CFLAGS = -Wall -Wextra -Isrc/deque
-
 CORE_OBJS = src/deque/deque.o src/deque/bubble_sort.o src/deque/heap_sort.o
 
 all: main.exe
@@ -21,7 +19,7 @@ benchmark.exe: tests/bench.o $(CORE_OBJS)
 	gcc $^ -o $@
 
 %.o: %.c
-	gcc $(CFLAGS) -c $< -o $@
+	gcc -Isrc/deque -c $< -o $@
 
 src/main.o tests/test_deque.o tests/bench.o: src/deque/deque.h
 
