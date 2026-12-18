@@ -14,3 +14,5 @@ int deque_pop_back(Deque* deque, float *out_value);
 // ---
 
 #endif
+
+// gcc -E -Isrc/deque src/main.c
