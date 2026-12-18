@@ -19,7 +19,6 @@ int main(void) {
     printf("--- Тест 1: Создание и пустота ---\n");
     Deque *dq = deque_create();
     assert(dq != NULL);
-    assert(dq->front == NULL);
     assert(deque_pop_front(dq, &val) != 0);
     printf("OK\n");
 
@@ -27,7 +26,6 @@ int main(void) {
     assert(deque_push_front(dq, 10.5f) == 0);
     assert(deque_push_back(dq, 20.5f) == 0);
     assert(deque_push_front(dq, 5.5f) == 0);
-    assert(dq->front != NULL);
     printf("OK\n");
 
     printf("--- Тест 3: Извлечение (pop) ---\n");
@@ -39,7 +37,6 @@ int main(void) {
     
     assert(deque_pop_front(dq, &val) == 0);
     ASSERT_FLOAT_EQUAL(val, 10.5f);
-    assert(dq->front == NULL); 
     printf("OK\n");
 
     printf("--- Тест 4: Сортировка пузырьком ---\n");
@@ -55,7 +52,6 @@ int main(void) {
     assert(deque_pop_front(dq, &val) == 0); ASSERT_FLOAT_EQUAL(val, 2.0f);
     assert(deque_pop_front(dq, &val) == 0); ASSERT_FLOAT_EQUAL(val, 3.0f);
     assert(deque_pop_front(dq, &val) == 0); ASSERT_FLOAT_EQUAL(val, 4.0f);
-    assert(dq->front == NULL);
     printf("OK\n");
 
     printf("--- Тест 5: Пирамидальная сортировка ---\n");
@@ -71,7 +67,6 @@ int main(void) {
     assert(deque_pop_front(dq, &val) == 0); ASSERT_FLOAT_EQUAL(val, 2.0f);
     assert(deque_pop_front(dq, &val) == 0); ASSERT_FLOAT_EQUAL(val, 3.0f);
     assert(deque_pop_front(dq, &val) == 0); ASSERT_FLOAT_EQUAL(val, 4.0f);
-    assert(dq->front == NULL);
     printf("OK\n");
 
     printf("--- Тест 6: Уничтожение ---\n");

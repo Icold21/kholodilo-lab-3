@@ -3,6 +3,17 @@
 
 #include "deque.h"
 
+typedef struct Item {
+    float data;
+    struct Item *next;
+    struct Item *previous;
+} Item;
+
+struct Deque {
+    Item *front;
+    Item *back;
+};
+
 // --- Initialization
 Deque *deque_create(void) {
     Deque *deque = (Deque*)calloc(1, sizeof(Deque));

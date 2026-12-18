@@ -1,16 +1,7 @@
 #ifndef DEQUE_H
 #define DEQUE_H
 
-typedef struct Item {
-    float data;
-    struct Item *next;
-    struct Item *previous;
-} Item;
-
-typedef struct Deque {
-    Item *front;
-    Item *back;
-} Deque;
+typedef struct Deque Deque;
 
 // --- Insertion
 int deque_push_front(Deque* deque, float value);

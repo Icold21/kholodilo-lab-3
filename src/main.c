@@ -40,12 +40,29 @@ int parse_file_argument(int argc, char *argv[], char **out_filename, char **out_
 }
 
 void print_deque(FILE *stream, Deque *deque) {
-    Item *curr = deque->front;
-    while (curr != NULL) {
-        fprintf(stream, "%g ", curr->data);
-        curr = curr->next;
+    Deque *temp = NULL;
+    float val = 0.0f;
+
+    if (stream == NULL || deque == NULL) {
+        return;
+    }
+
+    temp = deque_create();
+    if (temp == NULL) {
+        return;
+    }
+
+    while (deque_pop_front(deque, &val) == 0) {
+        fprintf(stream, "%g ", val);
+        deque_push_back(temp, val);
     }
     fprintf(stream, "\n");
+
+    while (deque_pop_front(temp, &val) == 0) {
+        deque_push_back(deque, val);
+    }
+
+    deque_destroy(temp);
 }
 
 int print_file_line(FILE *file) {
