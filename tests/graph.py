@@ -45,8 +45,8 @@ def generate_graph(data_path: str, filename: str = "results_chart.png"):
             return
 
         plt.figure(figsize=(8.5, 5))
-        plt.plot(sizes, bubble, marker="o", markersize=4.5, linewidth=1.8, label="Пузырьковая сортировка O(n^2)")
-        plt.plot(sizes, heap, marker="D", markersize=4.5, linewidth=1.8, label="Пирамидальная сортировка O(n^2)")
+        plt.plot(sizes, bubble, marker="o", markersize=4.5, linewidth=1.8, label="Пузырьковая сортировка")
+        plt.plot(sizes, heap, marker="D", markersize=4.5, linewidth=1.8, label="Пирамидальная сортировка")
 
         cross = find_crossover(sizes, bubble, heap)
         if cross is not None:
