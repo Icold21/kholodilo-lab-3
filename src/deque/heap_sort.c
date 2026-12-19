@@ -2,7 +2,7 @@
 #include "deque.h"
 #include "utilities.h"
 
-static void restore(Deque *source, Deque *destination) {
+void restore(Deque *source, Deque *destination) {
     float value = 0.0f;
 
     while (deque_pop_back(source, &value) == 0) {
@@ -10,7 +10,7 @@ static void restore(Deque *source, Deque *destination) {
     }
 }
 
-static void move_gap(Deque *deque, Deque *prefix, Deque *gap) {
+void move_gap(Deque *deque, Deque *prefix, Deque *gap) {
     float prefix_val = 0.0f;
     float deque_val = 0.0f;
 
@@ -26,7 +26,7 @@ static void move_gap(Deque *deque, Deque *prefix, Deque *gap) {
     deque_push_front(prefix, prefix_val);
 }
 
-static void heapify(Deque *deque, Deque *prefix, Deque *gap, float current) {
+void heapify(Deque *deque, Deque *prefix, Deque *gap, float current) {
     float left = 0.0f;
     float right = 0.0f;
     float val = 0.0f;
@@ -85,7 +85,7 @@ static void heapify(Deque *deque, Deque *prefix, Deque *gap, float current) {
     deque_push_front(deque, val);
 }
 
-static void split_half(Deque *deque, Deque *prefix) {
+void split_half(Deque *deque, Deque *prefix) {
     float back_val = 0.0f;
     float front_val = 0.0f;
 
@@ -101,7 +101,7 @@ static void split_half(Deque *deque, Deque *prefix) {
     deque_push_back(deque, back_val);
 }
 
-static void build_heap(Deque *deque, Deque *prefix, Deque *gap) {
+void build_heap(Deque *deque, Deque *prefix, Deque *gap) {
     float value = 0.0f;
 
     split_half(deque, prefix);
@@ -111,7 +111,7 @@ static void build_heap(Deque *deque, Deque *prefix, Deque *gap) {
     }
 }
 
-static void extract_sorted(Deque *deque, Deque *prefix, Deque *gap) {
+void extract_sorted(Deque *deque, Deque *prefix, Deque *gap) {
     float maximum = 0.0f;
     float last = 0.0f;
 
