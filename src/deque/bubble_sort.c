@@ -1,46 +1,59 @@
-#include <stddef.h>
+#include <stdlib.h>
 #include "deque.h"
 #include "utilities.h"
 
-float bubble_pass(Deque *deque, float current_max, int *swapped) {
-    float next_val = 0.0f;
-    float kept = 0.0f;
-
-    if (deque_pop_front(deque, &next_val) != 0) {
-        return current_max;
-    }
-
-    if (compare(current_max, next_val) > 0) {
-        kept = next_val;
-        *swapped = 1;
-    } else {
-        kept = current_max;
-        current_max = next_val;
-    }
-
-    current_max = bubble_pass(deque, current_max, swapped);
-    deque_push_front(deque, kept);
-    return current_max;
-}
-
 int bubble_sort(Deque *deque) {
-    float max_val = 0.0f;
-    int swapped = 0;
+    Deque *temp = NULL;
+    float current = 0.0f;
+    float next = 0.0f;
+    float val = 0.0f;
+    int swapped = 1;
 
     if (deque == NULL) {
         return 1;
     }
 
-    if (deque_pop_front(deque, &max_val) != 0) {
+    if (deque_pop_front(deque, &current) != 0) {
         return 1;
     }
 
-    max_val = bubble_pass(deque, max_val, &swapped);
-
-    if (swapped) {
-        bubble_sort(deque);
+    if (deque_pop_front(deque, &next) != 0) {
+        deque_push_front(deque, current);
+        return 0;
     }
 
-    deque_push_back(deque, max_val);
+    deque_push_front(deque, next);
+    deque_push_front(deque, current);
+
+    temp = deque_create();
+    if (temp == NULL) {
+        return 1;
+    }
+
+    while (swapped) {
+        swapped = 0;
+
+        if (deque_pop_front(deque, &current) != 0) {
+            break;
+        }
+
+        while (deque_pop_front(deque, &next) == 0) {
+            if (compare(current, next) > 0) {
+                deque_push_back(temp, next);
+                swapped = 1;
+            } else {
+                deque_push_back(temp, current);
+                current = next;
+            }
+        }
+
+        deque_push_back(temp, current);
+
+        while (deque_pop_front(temp, &val) == 0) {
+            deque_push_back(deque, val);
+        }
+    }
+
+    deque_destroy(temp);
     return 0;
 }
